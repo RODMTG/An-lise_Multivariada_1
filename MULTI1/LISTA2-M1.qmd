@@ -1,0 +1,235 @@
+---
+title: "M1-LISTA2"
+author: Rodrigo Marreiros Tavares Graim
+format: html
+editor: visual
+---
+
+```{r, eval=FALSE, echo=FALSE}
+setwd("C:/Users/Rodrigo/Desktop/Repositorios/MULTI1")
+```
+
+TENTAR Royston
+
+# Questão 1)
+
+### a)
+
+### b)
+
+# Questão 2)
+
+### a)
+
+### b)
+
+# Questão 3) (Banco de Dados)
+
+### ANALISE EXPLORATÓRIA
+
+```{r}
+library(readxl)
+
+dados <- read_excel("HATCO.xlsx")
+
+head(dados)
+```
+
+```{r}
+x1 <- dados$X1
+x2 <- dados$X2
+x3 <- dados$X3
+x4 <- dados$X4
+x5 <- dados$X5
+x6 <- dados$X6
+x7 <- dados$X7
+v <- data.frame(x1,x2,x3,x4,x5,x6,x7)
+
+summary(v) #DESCRITIVAS
+```
+
+### TESTES SHAPIRO-WILK (UNIVARIADA)
+
+```{r}
+
+qqnorm(x1,
+       main = "QQ-plot para normalidade",
+       xlab = "Quantis teóricos",
+       ylab = "Quantis amostrais")
+
+qqline(x1, col = "red")
+
+shapiro.test(x1) #não rejeita-se normalidade (0.3794)
+
+qqnorm(x2,
+       main = "QQ-plot para normalidade",
+       xlab = "Quantis teóricos",
+       ylab = "Quantis amostrais")
+
+qqline(x2, col = "red")
+
+shapiro.test(x2) #rejeita-se normalidade    (0.0128)
+
+qqnorm(x3,
+       main = "QQ-plot para normalidade",
+       xlab = "Quantis teóricos",
+       ylab = "Quantis amostrais")
+
+qqline(x3, col = "red")
+
+shapiro.test(x3) #rejeita-se normalidade    (0.0006)
+
+qqnorm(x4,
+       main = "QQ-plot para normalidade",
+       xlab = "Quantis teóricos",
+       ylab = "Quantis amostrais")
+
+qqline(x4, col = "red")
+
+shapiro.test(x4) #não rejeita-se normalidade (0.1965)
+
+qqnorm(x5,
+       main = "QQ-plot para normalidade",
+       xlab = "Quantis teóricos",
+       ylab = "Quantis amostrais")
+
+qqline(x5, col = "red")
+
+shapiro.test(x5) #não rejeita-se normalidade (0.4081)
+
+qqnorm(x6,
+       main = "QQ-plot para normalidade",
+       xlab = "Quantis teóricos",
+       ylab = "Quantis amostrais")
+
+qqline(x6, col = "red")
+
+shapiro.test(x6) #rejeita-se normalidade    (0.0058)
+
+qqnorm(x7,
+       main = "QQ-plot para normalidade",
+       xlab = "Quantis teóricos",
+       ylab = "Quantis amostrais")
+
+qqline(x7, col = "red")
+
+shapiro.test(x7) #rejeita-se normalidade    (0.0299)
+
+```
+
+Tendo em vista os resultados dos testes de Shapiro-Wilk, que objetiva verificar a normalidade das variáveis, isto é:
+
+$$
+\left\{ \begin{array}{lcl}
+H_0 : \text{Os dados seguem uma distribuição Normal} \\
+H_1 : \text{Os dados não seguem uma distribuição Normal}
+\end{array}\right.
+$$
+
+Com isso, podemos observar que, para as variáveis X2, X3, X6 e X7 apresentaram P-Valor \< 0.05, isto é, rejeita-se a hipótese nula. Logo, as variáveis X2, X3, X6 e X7 não seguem uma distribuição Normal, ao nível de significância de 5%.
+
+Enquanto que, as variáveis x1, x4 e x5 apresentaram P-Valor \> 0.05, isto é, não rejeita-se a hipótese nula. Logo, as variáveis x1,x4 e x5 seguem uma distribuição Normal, ao nível de significância de 5%
+
+### TESTE HENZE-ZIRKLER (HZ) (MULTIVARIADA)
+
+```{r}
+#update.packages(ask = FALSE)
+#install.packages("MVN")
+library(MVN)
+
+install.packages(
+  "gsl",
+  repos = "https://cran.r-project.org",
+  type = "binary"
+)
+
+install.packages("MVN", dependencies = TRUE)
+
+mult <- mvn(v, mvn_test = "hz", descriptives = FALSE)
+mult$data <- NULL
+
+?MVN::
+
+mult
+```
+
+De acordo com o teste Henze-Zirkler (HZ), que objetiva verificar se um conjunto de dados segue uma distribuição normal, isto é:
+
+$$
+\left\{ \begin{array}{lcl}
+H_0 : \mathbf{X} = (X_1, \ldots, X_7) \sim \mathcal{N}_7(\boldsymbol{\mu}, \boldsymbol{\Sigma}) \\
+H_1 : \mathbf{X} = (X_1, \ldots, X_7) \not\sim \mathcal{N}_7(\boldsymbol{\mu}, \boldsymbol{\Sigma})
+\end{array}\right.
+$$
+
+Com isso, conclui-se que, a partir do teste KZ, como P-valor\<0.05, rejeita-se a hipótese nula. Logo o conjunto de dados não segue uma distribuição normal, ao nível de significância de 5%
+
+Entretanto, foi possível notar a prevalência de normalidade nas variáveis x1 e x5 individualmente. Foi então testado a normalidade somente para estas duas variáveis. O teste HZ alegou que os dados não seguem normalidade multivariada:
+
+```{r}
+v1 <- data.frame(x1,x5)
+
+mult1 <- mvn(v1, mvn_test = "hz", descriptives = FALSE)
+mult1$multivariate_normality
+
+```
+
+Novamente testou-se normalidade, desta vez com as variáveis x1, x4 e x5. O teste HZ alegou que os dados não seguem normalidade multivariada novamente:
+
+```{r}
+v2 <- data.frame(x1,x4,x5)
+
+mult1 <- mvn(v2, mvn_test = "hz", descriptives = FALSE)
+mult1$multivariate_normality
+
+```
+
+Por fim, testou-se normalidade entre as variáveis x4 e x5. O teste HZ deu positivo para a normalidade multivariada:
+
+```{r}
+v3 <- data.frame(x4,x5)
+
+mult1 <- mvn(v3, mvn_test = "hz", descriptives = FALSE)
+mult1$multivariate_normality
+```
+
+Conclusão: o subconjunto de variáveis adequado para comprovar a normalidade multivariada é composto pela varáveis x4 e x5
+
+O mesmo é verdade para X1 e X4
+
+```{r}
+v4 <- data.frame(x1,x4)
+
+mult1 <- mvn(v4, mvn_test = "hz", descriptives = FALSE)
+mult1$multivariate_normality
+```
+
+### TESTE DE ROYSTON
+
+Para o teste de Royston encontrou-se o subconjunto de dados x1, x4, x5 e x7 positivo para a normalidade multivariada
+
+```{r}
+vo <- data.frame(x1,x4,x5,x7)
+
+multivo <- mvn(vo, mvn_test = "royston", descriptives = FALSE)
+multivo$multivariate_normality
+```
+
+### DISTÂNCIA DE MAHALANOBIS
+
+```{r}
+library(MASS)
+
+D2 <- mahalanobis(v,
+                  colMeans(v),
+                  cov(v))
+
+qqplot(qchisq(ppoints(nrow(v)), df = ncol(v)),
+       D2,
+       xlab = "Quantis teóricos Qui-quadrado",
+       ylab = "Distâncias de Mahalanobis",
+       main = "QQ-plot das distâncias de Mahalanobis")
+
+abline(0, 1)
+
+```
